@@ -7,6 +7,22 @@ import emailjs from "@emailjs/browser";
 import Image from "next/image"; // ✅ use next/image
 import { FaDonate, FaWhatsapp, FaInstagram, FaFacebookF } from "react-icons/fa";
 
+// ✅ EmailJS config — inlined at build time, so a missing var here means the
+// hosting environment didn't have it set when the site was built.
+const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+// EmailJS rejects with an EmailJSResponseStatus ({ status, text }) rather than an Error.
+function describeSendError(error: unknown): string {
+  if (typeof error === "object" && error !== null && "text" in error) {
+    const { status, text } = error as { status?: number; text?: string };
+    return status ? `${text} (HTTP ${status})` : `${text}`;
+  }
+  if (error instanceof Error) return error.message;
+  return "Unknown error";
+}
+
 // ✅ Type definitions
 interface FormState {
   name: string;
@@ -149,6 +165,7 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -161,13 +178,26 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validateForm()) return;
+
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      console.error("EmailJS config missing at build time:", {
+        SERVICE_ID: Boolean(SERVICE_ID),
+        TEMPLATE_ID: Boolean(TEMPLATE_ID),
+        PUBLIC_KEY: Boolean(PUBLIC_KEY),
+      });
+      setSubmitError(
+        "Our contact form isn't available right now. Please reach us on WhatsApp instead."
+      );
+      return;
+    }
 
     setLoading(true);
     try {
       await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
+        SERVICE_ID,
+        TEMPLATE_ID,
         {
           to_email: form.email,
           from_name: form.name,
@@ -175,15 +205,18 @@ export default function Contact() {
           message: form.message,
           reply_to: form.email,
         },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
+        PUBLIC_KEY
       );
 
       setShowPopup(true);
       setForm({ name: "", email: "", message: "" });
       setErrors({});
     } catch (error) {
-      console.error("EmailJS Error:", error);
-      alert("❌ Something went wrong. Please check your EmailJS configuration.");
+      const reason = describeSendError(error);
+      console.error("EmailJS Error:", reason, error);
+      setSubmitError(
+        `Couldn't send your message: ${reason}. Please try again or reach us on WhatsApp.`
+      );
     } finally {
       setLoading(false);
     }
@@ -290,6 +323,15 @@ export default function Contact() {
                 <p className="text-red-500 text-sm mt-1">{errors.message}</p>
               )}
             </div>
+
+            {submitError && (
+              <p
+                role="alert"
+                className="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm"
+              >
+                {submitError}
+              </p>
+            )}
 
             <button
               type="submit"
