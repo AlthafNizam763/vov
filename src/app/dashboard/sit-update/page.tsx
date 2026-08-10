@@ -5,12 +5,17 @@ import Image from "next/image";
 import { Save, Plus, Trash2, Lock, Pencil, X } from "lucide-react";
 import { useDashboardUser } from "../UserContext";
 import { canEditContent } from "../../../lib/roles";
+import MediaManager from "../MediaManager";
+import FounderManager from "../FounderManager";
+import { useConfirm } from "../ConfirmDialog";
 
 const NAV_ITEMS = [
   { key: "hero", label: "Hero Section" },
   { key: "campaign", label: "Our Campaign" },
   { key: "program", label: "Latest Program" },
   { key: "team", label: "Our Team" },
+  { key: "founder", label: "Founder & Chairman" },
+  { key: "media", label: "Activities Media" },
 ];
 
 // Types for our data
@@ -41,6 +46,7 @@ export default function SiteUpdate() {
   const [activeSection, setActiveSection] = useState("hero");
   const { role } = useDashboardUser();
   const canEdit = canEditContent(role);
+  const { confirm, confirmDialog } = useConfirm();
 
   // HERO SECTION
   const [heroHeading, setHeroHeading] = useState("");
@@ -217,7 +223,12 @@ export default function SiteUpdate() {
   };
 
   const handleDeleteCampaign = async (id: string) => {
-    if (!confirm("Delete this campaign? This can't be undone.")) return;
+    const ok = await confirm({
+      title: "Delete campaign?",
+      message:
+        "Are you sure you want to delete this campaign? This action cannot be undone.",
+    });
+    if (!ok) return;
     await fetch("/api/campaigns", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -284,7 +295,12 @@ export default function SiteUpdate() {
   };
 
   const handleDeleteProgram = async (id: string) => {
-    if (!confirm("Delete this program? This can't be undone.")) return;
+    const ok = await confirm({
+      title: "Delete program?",
+      message:
+        "Are you sure you want to delete this program? This action cannot be undone.",
+    });
+    if (!ok) return;
     await fetch("/api/programs", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -351,7 +367,12 @@ export default function SiteUpdate() {
   };
 
   const handleDeleteTeamMember = async (id: string) => {
-    if (!confirm("Delete this team member? This can't be undone.")) return;
+    const ok = await confirm({
+      title: "Delete team member?",
+      message:
+        "Are you sure you want to delete this team member? This action cannot be undone.",
+    });
+    if (!ok) return;
     await fetch("/api/team", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -517,6 +538,12 @@ export default function SiteUpdate() {
             />
           </section>
         )}
+
+        {/* FOUNDER & CHAIRMAN SECTION */}
+        {activeSection === "founder" && <FounderManager canEdit={canEdit} />}
+
+        {/* ACTIVITIES MEDIA SECTION */}
+        {activeSection === "media" && <MediaManager canEdit={canEdit} />}
       </div>
 
       {/* ---- Edit Campaign ---- */}
@@ -595,6 +622,8 @@ export default function SiteUpdate() {
           <input type="file" accept="image/*" onChange={(e) => setTeamDraft({ ...teamDraft, image: e.target.files ? e.target.files[0] : null })} className={fileInputClass} />
         </div>
       </EditModal>
+
+      {confirmDialog}
     </div>
   );
 }

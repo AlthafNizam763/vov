@@ -5,6 +5,7 @@ import { FaApplePay, FaGooglePay, FaPlay } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import DonateDialog from "./DonateDialog";
+import ActivitiesModal from "./ActivitiesModal";
 import "./hero-animations.css";
 
 /* ✅ Type Definitions */
@@ -18,7 +19,7 @@ interface HeroData {
 }
 
 /* ------------------ Circular Text Play Button ------------------ */
-function CircularTextPlay() {
+function CircularTextPlay({ onClick }: { onClick: () => void }) {
   const [rotation, setRotation] = useState(0);
 
   useEffect(() => {
@@ -46,7 +47,11 @@ function CircularTextPlay() {
         </text>
       </svg>
 
-      <button className="absolute inset-0 m-auto w-12 h-12 rounded-full glass-dark flex items-center justify-center hover:scale-110 transition-transform">
+      <button
+        onClick={onClick}
+        aria-label="See our activities"
+        className="absolute inset-0 m-auto w-12 h-12 rounded-full glass-dark flex items-center justify-center hover:scale-110 transition-transform"
+      >
         <FaPlay className="w-4 h-4 ml-0.5 text-white" />
       </button>
     </div>
@@ -59,6 +64,7 @@ export default function Hero() {
   const [amount, setAmount] = useState(120000);
   /** null = dialog closed; "" = any method; otherwise a Razorpay method key. */
   const [donateMethod, setDonateMethod] = useState<string | null>(null);
+  const [activitiesOpen, setActivitiesOpen] = useState(false);
 
   // ✅ define your total goal
   const goal = heroData?.amount || 200000;
@@ -152,7 +158,7 @@ export default function Hero() {
             >
               Get Started
             </a>
-            <CircularTextPlay />
+            <CircularTextPlay onClick={() => setActivitiesOpen(true)} />
           </div>
         </div>
 
@@ -253,6 +259,8 @@ export default function Hero() {
         onClose={() => setDonateMethod(null)}
         method={donateMethod || undefined}
       />
+
+      {activitiesOpen && <ActivitiesModal onClose={() => setActivitiesOpen(false)} />}
     </section>
   );
 }

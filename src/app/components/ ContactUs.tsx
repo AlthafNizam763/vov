@@ -5,8 +5,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
 import Image from "next/image"; // ✅ use next/image
-import { Instagram, Twitter, Linkedin } from "lucide-react";
-import { FaDonate } from "react-icons/fa";
+import { FaDonate, FaWhatsapp, FaInstagram, FaFacebookF } from "react-icons/fa";
 
 // ✅ Type definitions
 interface FormState {
@@ -214,10 +213,29 @@ export default function Contact() {
           </h2>
           <CircularTextPlay />
           <div className="relative flex space-x-4 mt-10">
-            {[Instagram, Twitter, Linkedin].map((Icon, i) => (
+            {[
+              {
+                href: "https://wa.me/7034426975",
+                label: "WhatsApp",
+                Icon: FaWhatsapp,
+              },
+              {
+                href: "https://www.instagram.com/voice__of_the__voiceless?igsh=c2pxbjI5YnpmY3dm",
+                label: "Instagram",
+                Icon: FaInstagram,
+              },
+              {
+                href: "https://www.facebook.com/share/19wxCiJRJK/?mibextid=wwXIfr",
+                label: "Facebook",
+                Icon: FaFacebookF,
+              },
+            ].map(({ href, label, Icon }) => (
               <a
-                key={i}
-                href="#"
+                key={label}
+                href={href}
+                aria-label={label}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="grid place-items-center w-11 h-11 rounded-full glass-dark hover:scale-110 transition-transform"
               >
                 <Icon className="w-5 h-5" />

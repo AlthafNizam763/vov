@@ -1,68 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Script from "next/script";
 import { AiFillHeart } from "react-icons/ai";
-import { showDonationSuccess, showPaymentError } from "./paymentFeedback";
-
-interface RazorpayResponse {
-  razorpay_payment_id: string;
-  razorpay_order_id: string;
-  razorpay_signature: string;
-}
-
-interface RazorpayOptions {
-  key: string | undefined;
-  amount: number;
-  currency: string;
-  name: string;
-  description: string;
-  order_id: string;
-  handler: (response: RazorpayResponse) => void;
-  theme: { color: string };
-}
+import DonateDialog from "./DonateDialog";
 
 export default function Stats() {
+  const [donateOpen, setDonateOpen] = useState(false);
+
   const stats = [
-    { label: "Number of Supporters", value: "20M" },
-    { label: "Volunteers Worldwide", value: "15K+" },
-    { label: "We've Helped Raise", value: "68K+" },
-    { label: "Projects Funded", value: "10M+" },
+    { label: "Number of Supporters", value: "50+" },
+    { label: "Volunteers Worldwide", value: "36+" },
+    { label: "We've Helped Raise", value: "68+" },
+    { label: "Projects Funded", value: "100+" },
   ];
-
-  const handleDonate = async () => {
-    try {
-      const res = await fetch("/api/razorpay", { method: "POST" });
-      const data = await res.json();
-
-      if (!data.id) {
-        showPaymentError("We couldn't start the payment. Please try again.");
-        return;
-      }
-
-      const options: RazorpayOptions = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: 50000, // ₹500
-        currency: "INR",
-        name: "Voice of the Voiceless",
-        description: "General Donation",
-        order_id: data.id,
-        handler: (response: RazorpayResponse) => {
-          showDonationSuccess({ paymentId: response.razorpay_payment_id });
-        },
-        theme: { color: "#12b07a" },
-      };
-
-      const RazorpayConstructor = (window as unknown as {
-        Razorpay: new (options: RazorpayOptions) => { open: () => void };
-      }).Razorpay;
-      const razor = new RazorpayConstructor(options);
-      razor.open();
-    } catch (err) {
-      console.error("Error starting payment:", err);
-      showPaymentError();
-    }
-  };
 
   return (
     <section id="stats" className="bg-canvas">
@@ -83,7 +34,7 @@ export default function Stats() {
             </div>
 
             <button
-              onClick={handleDonate}
+              onClick={() => setDonateOpen(true)}
               className="btn btn-primary shrink-0"
             >
               Donate Now <AiFillHeart className="text-white" />
@@ -119,6 +70,12 @@ export default function Stats() {
           </div>
         </div>
       </div>
+
+      <DonateDialog
+        open={donateOpen}
+        onClose={() => setDonateOpen(false)}
+        defaultAmount={500}
+      />
     </section>
   );
 }

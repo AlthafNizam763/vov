@@ -60,7 +60,7 @@ export default function About() {
             {/* Floating glass stat chip */}
             <div className="absolute -bottom-6 -left-4 md:-left-8 glass-strong rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3">
               <span className="grid place-items-center w-10 h-10 rounded-xl bg-brand-600 text-white font-bold">
-                12+
+                7+
               </span>
               <div className="leading-tight">
                 <p className="text-sm font-bold text-ink">Years of</p>
