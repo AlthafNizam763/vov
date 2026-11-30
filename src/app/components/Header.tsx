@@ -13,7 +13,7 @@ import DonateDialog from "./DonateDialog";
 
 const NAV_LINKS = [
   { href: "/#about", label: "Who we are" },
-  { href: "/#campaigns", label: "Our Campaign" },
+  { href: "/projects", label: "Our Projects" },
   { href: "/#news", label: "Latest News" },
   { href: "/#compliance", label: "Compliance" },
   { href: "/#contact", label: "Contact Us" },
@@ -162,15 +162,15 @@ export default function Header() {
             </button>
 
             {/* Desktop Links */}
-            <div className="hidden md:flex items-center gap-8 text-[15px] font-medium text-slate-700">
+            <div className="hidden md:flex items-center gap-6 lg:gap-8 text-[15px] font-medium text-slate-700">
               {NAV_LINKS.map((link) => (
-                <a
+                <Link
                   key={link.href}
                   href={link.href}
-                  className="relative py-1 transition-colors hover:text-brand-700 after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-0 after:rounded-full after:bg-gradient-to-r after:from-brand-600 after:to-accent-500 after:transition-all after:duration-300 hover:after:w-full"
+                  className="relative py-1 whitespace-nowrap transition-colors hover:text-brand-700 after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-0 after:rounded-full after:bg-gradient-to-r after:from-brand-600 after:to-accent-500 after:transition-all after:duration-300 hover:after:w-full"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
 
@@ -189,14 +189,14 @@ export default function Header() {
             <div className="md:hidden glass-strong border-t border-black/5 px-4 pb-5 pt-3">
               <div className="flex flex-col">
                 {NAV_LINKS.map((link) => (
-                  <a
+                  <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className="py-3 text-slate-700 font-medium border-b border-black/5 hover:text-brand-700 transition-colors"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 ))}
                 <Link
                   href="/LoginPage"

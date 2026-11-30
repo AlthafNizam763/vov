@@ -10,8 +10,9 @@ const SOCIALS = [
 
 const QUICK_LINKS = [
   { href: "/#about", label: "Who We Are" },
+  { href: "/projects", label: "Our Projects" },
+  { href: "/#campaigns", label: "Our Campaigns" },
   { href: "/#mission-impact", label: "Mission NMMS Impact" },
-  { href: "/#campaigns", label: "Our Campaign" },
   { href: "/#news", label: "Latest News" },
   { href: "/#compliance", label: "Compliance & 80G" },
   { href: "/#contact", label: "Contact Us" },
@@ -143,9 +144,11 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className="relative border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-400">
-          <span>Voice of the Voiceless © {new Date().getFullYear()}. All Rights Reserved.</span>
-          <span className="flex items-center gap-1.5">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-400 text-center sm:text-left">
+          <span>
+            Voice of the Voiceless © {new Date().getFullYear()} • 12A, 80G &amp; MCA CSR-1 Registered Non-Profit • Thiruvananthapuram, Kerala
+          </span>
+          <span className="flex items-center gap-1.5 shrink-0">
             Made with <span className="text-accent-400">♥</span> for a better world
           </span>
         </div>

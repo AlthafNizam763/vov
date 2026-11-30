@@ -8,10 +8,12 @@ import { canEditContent } from "../../../lib/roles";
 import MediaManager from "../MediaManager";
 import FounderManager from "../FounderManager";
 import ComplianceManager from "../ComplianceManager";
+import ProjectsManager from "../ProjectsManager";
 import { useConfirm } from "../ConfirmDialog";
 
 const NAV_ITEMS = [
   { key: "hero", label: "Hero Section" },
+  { key: "projects", label: "Our Core Projects" },
   { key: "campaign", label: "Our Campaign" },
   { key: "program", label: "Latest Program" },
   { key: "team", label: "Our Team" },
@@ -430,6 +432,9 @@ export default function SiteUpdate() {
             </button>
           ))}
         </nav>
+
+        {/* OUR CORE PROJECTS SECTION */}
+        {activeSection === "projects" && <ProjectsManager canEdit={canEdit} />}
 
         {/* HERO SECTION */}
         {activeSection === "hero" && (

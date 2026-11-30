@@ -8,6 +8,8 @@ import { getCampaignGoal } from "../../lib/campaign";
 
 export type CampaignDetails = {
   title?: string;
+  subtitle?: string;
+  coordinators?: string;
   amount?: number | string;
   detail?: string;
   passage?: string;
@@ -140,13 +142,18 @@ export default function CampaignDetailsModal({
           </div>
 
           <div className="p-6 sm:p-7">
-            <span className="eyebrow">Campaign</span>
+            <span className="eyebrow">Project / Campaign</span>
             <h2
               id="campaign-details-title"
               className="font-display font-bold text-2xl sm:text-[1.75rem] text-ink mt-2 leading-snug"
             >
               {campaign.title || "Untitled Campaign"}
             </h2>
+            {campaign.subtitle && (
+              <p className="text-sm sm:text-base font-semibold text-brand-700 mt-1">
+                {campaign.subtitle}
+              </p>
+            )}
 
             {/* Target amount — only when the campaign has a real one */}
             {goal !== null && (
@@ -182,6 +189,11 @@ export default function CampaignDetailsModal({
                 <p className="text-slate-600 text-sm sm:text-[0.95rem] leading-relaxed whitespace-pre-line mt-3">
                   {secondary}
                 </p>
+              )}
+              {campaign.coordinators && (
+                <div className="mt-5 rounded-2xl bg-brand-50/70 border border-brand-200/60 px-4 py-3 text-xs sm:text-sm text-brand-900 font-medium">
+                  {campaign.coordinators}
+                </div>
               )}
             </div>
           </div>
