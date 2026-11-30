@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
 import Image from "next/image"; // ✅ use next/image
 import { FaDonate, FaWhatsapp, FaInstagram, FaFacebookF } from "react-icons/fa";
+import DonateDialog from "./DonateDialog";
 
 // ✅ EmailJS config — inlined at build time, so a missing var here means the
 // hosting environment didn't have it set when the site was built.
@@ -54,10 +55,12 @@ interface AlertBannerProps {
 }
 
 // ✅ Rotating Donate Circle
-function CircularTextPlay() {
+function CircularTextPlay({ onClick }: { onClick: () => void }) {
   const [rotation, setRotation] = useState(0);
 
   useEffect(() => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
     const interval = setInterval(() => {
       setRotation((prev) => prev + 0.5);
     }, 30);
@@ -84,7 +87,12 @@ function CircularTextPlay() {
         </text>
       </svg>
 
-      <button className="absolute w-16 h-16 rounded-full glass-dark flex items-center justify-center shadow-lg hover:scale-105 transition animate-pulse-ring">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label="Open donation dialog"
+        className="absolute w-16 h-16 rounded-full glass-dark flex items-center justify-center shadow-lg hover:scale-105 transition animate-pulse-ring"
+      >
         <FaDonate className="w-6 h-6 text-white" />
       </button>
     </div>
@@ -166,6 +174,7 @@ export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [donateOpen, setDonateOpen] = useState(false);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -241,11 +250,25 @@ export default function Contact() {
         {/* LEFT SIDE */}
         <div className="relative w-full md:w-1/2 p-10 flex flex-col justify-center items-center text-white overflow-hidden bg-gradient-to-br from-brand-600 to-accent-600">
           <span className="blob w-56 h-56 -top-10 -right-10 opacity-40" style={{ background: "radial-gradient(circle,#ffffff,transparent 70%)" }} />
-          <h2 className="relative font-display text-3xl font-bold mb-8 text-center">
+          <h2 className="relative font-display text-3xl font-bold mb-6 text-center">
             Let&apos;s Connect
           </h2>
-          <CircularTextPlay />
-          <div className="relative flex space-x-4 mt-10">
+          <CircularTextPlay onClick={() => setDonateOpen(true)} />
+          <div className="relative mt-6 text-center text-xs sm:text-sm text-white/90 space-y-1">
+            <p>
+              General:{" "}
+              <a href="mailto:info@voiceofthevoiceless.co.in" className="underline hover:text-white">
+                info@voiceofthevoiceless.co.in
+              </a>
+            </p>
+            <p>
+              CSR &amp; Grants:{" "}
+              <a href="mailto:csr@voiceofthevoiceless.co.in" className="underline hover:text-white">
+                csr@voiceofthevoiceless.co.in
+              </a>
+            </p>
+          </div>
+          <div className="relative flex space-x-4 mt-7">
             {[
               {
                 href: "https://wa.me/7034426975",
@@ -353,6 +376,8 @@ export default function Contact() {
           onClose={() => setShowPopup(false)}
         />
       )}
+
+      <DonateDialog open={donateOpen} onClose={() => setDonateOpen(false)} />
     </section>
   );
 }

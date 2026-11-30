@@ -1,20 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { FaApplePay, FaGooglePay, FaPlay } from "react-icons/fa";
+import { FaGooglePay, FaPlay } from "react-icons/fa";
+import { CreditCard, ArrowRight, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import DonateDialog from "./DonateDialog";
 import ActivitiesModal from "./ActivitiesModal";
+import { toNumber } from "../../lib/campaign";
 import "./hero-animations.css";
 
-/* ✅ Type Definitions */
 interface HeroData {
   heading: string;
   headline: string;
   passage: string;
-  amountRaised: number;
-  amount: number;
+  amountRaised?: number | string;
+  amount: number | string;
+  unitCost?: number | string;
   image?: string;
 }
 
@@ -23,6 +25,8 @@ function CircularTextPlay({ onClick }: { onClick: () => void }) {
   const [rotation, setRotation] = useState(0);
 
   useEffect(() => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
     const interval = setInterval(() => setRotation((r) => r + 1), 30);
     return () => clearInterval(interval);
   }, []);
@@ -61,15 +65,10 @@ function CircularTextPlay({ onClick }: { onClick: () => void }) {
 /* ------------------ Hero Section ------------------ */
 export default function Hero() {
   const [heroData, setHeroData] = useState<HeroData | null>(null);
-  const [amount, setAmount] = useState(120000);
-  /** null = dialog closed; "" = any method; otherwise a Razorpay method key. */
+  /** null = dialog closed; "" = all methods (UPI/Cards/Netbanking); otherwise preselected method */
   const [donateMethod, setDonateMethod] = useState<string | null>(null);
   const [activitiesOpen, setActivitiesOpen] = useState(false);
 
-  // ✅ define your total goal
-  const goal = heroData?.amount || 200000;
-
-  // ✅ Fetch Hero Data from API
   useEffect(() => {
     const fetchHeroData = async () => {
       try {
@@ -84,18 +83,10 @@ export default function Hero() {
     fetchHeroData();
   }, []);
 
-  // 💡 Random frontend animation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const randomAmount =
-        Math.floor(Math.random() * (20000 - 10000 + 1)) + 10000;
-      setAmount(randomAmount);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // ✅ calculate percentage safely
-  const percentage = Math.min((amount / goal) * 100, 100);
+  const goal = toNumber(heroData?.amount) ?? 200000;
+  const raised = toNumber(heroData?.amountRaised) ?? 120000;
+  const unitCost = toNumber(heroData?.unitCost);
+  const percentage = goal > 0 ? Math.min((raised / goal) * 100, 100) : 0;
 
   return (
     <section className="relative overflow-hidden text-white">
@@ -126,7 +117,7 @@ export default function Hero() {
         <div className="text-center lg:text-left animate-fade-in">
           <span className="inline-flex items-center gap-2 rounded-full glass-dark px-4 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-white/90">
             <span className="w-2 h-2 rounded-full bg-accent-300 animate-pulse-ring" />
-            Trusted Charity
+            Registered Charitable Trust · Kerala
           </span>
 
           <h1 className="mt-6 font-display text-4xl md:text-5xl lg:text-[3.75rem] font-extrabold leading-[1.05]">
@@ -142,8 +133,8 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-md mx-auto lg:mx-0 text-white/80 text-lg leading-relaxed">
-            Every small contribution makes a difference. Let&apos;s donate and
-            empower lives together.
+            Empowering differently-abled individuals and vulnerable families in
+            Thiruvananthapuram with mobility, relief, and 80G tax-exempt giving.
           </p>
 
           <div className="mt-9 flex items-center justify-center lg:justify-start gap-6">
@@ -175,13 +166,13 @@ export default function Hero() {
                   "Freedom of Movement for the Differently Abled"}
               </h2>
 
-              <p className="text-slate-600 text-sm mb-6 leading-relaxed">
+              <p className="text-slate-600 text-sm mb-5 leading-relaxed">
                 {heroData?.passage ||
-                  "We provide Neo Motion Mobility Scooters to differently-abled individuals, empowering them with independence."}
+                  "We provide NeoMotion Mobility Scooters to differently-abled individuals in Kerala, restoring independence and livelihood."}
               </p>
 
-              {/* ✅ Animated Progress bar */}
-              <div className="mb-6 bg-white/70 rounded-2xl p-4 ring-1 ring-black/5">
+              {/* Progress bar */}
+              <div className="mb-4 bg-white/75 rounded-2xl p-4 ring-1 ring-black/5">
                 <div className="h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
                   <div
                     className="h-2.5 rounded-full bg-gradient-to-r from-accent-400 to-accent-600 transition-all duration-700 ease-out"
@@ -189,19 +180,29 @@ export default function Hero() {
                   />
                 </div>
                 <div className="flex justify-between text-sm mt-2.5">
-                  {/* Explicit locale: a bare toLocaleString() formats with the
-                      server's locale during SSR and the browser's on the client,
-                      which mismatches on hydration and forces a full re-render. */}
-                  <span className="font-semibold text-ink">
-                    ₹{amount.toLocaleString("en-IN")} Raised
+                  <span className="font-semibold text-ink tabular-nums">
+                    ₹{raised.toLocaleString("en-IN")} Raised
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 tabular-nums">
                     ₹{goal.toLocaleString("en-IN")} Goal
+                  </span>
+                </div>
+
+                {/* Unit cost & 80G micro-breakdown */}
+                <div className="mt-3 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-600 font-medium">
+                    {unitCost !== null
+                      ? `1 NeoMotion Scooter: ₹${unitCost.toLocaleString("en-IN")}`
+                      : "Full unit sponsorship & fitting"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-accent-700 font-semibold shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    80G Receipt
                   </span>
                 </div>
               </div>
 
-              {/* Donate — opens the amount dialog */}
+              {/* Donate — opens the amount & 80G dialog */}
               <button
                 onClick={() => setDonateMethod("")}
                 className="btn btn-primary w-full"
@@ -209,23 +210,33 @@ export default function Hero() {
                 Donate Now
               </button>
 
-              <div className="grid grid-cols-2 gap-4 mt-4">
+              <div className="grid grid-cols-2 gap-3 mt-3.5">
                 <button
-                  onClick={() => setDonateMethod("wallet")}
-                  aria-label="Donate with Apple Pay"
-                  className="rounded-xl py-3 flex justify-center items-center gap-2 transition bg-white/80 border border-white/70 shadow-sm hover:bg-white hover:-translate-y-0.5"
+                  onClick={() => setDonateMethod("upi")}
+                  aria-label="Donate with UPI (Google Pay, PhonePe)"
+                  className="rounded-xl py-2.5 px-3 flex justify-center items-center gap-2 transition bg-white/85 border border-white/70 shadow-sm hover:bg-white hover:-translate-y-0.5 text-ink text-xs font-semibold"
                 >
-                  <FaApplePay className="text-4xl text-black" />
+                  <FaGooglePay className="text-2xl text-brand-700" />
+                  <span>UPI</span>
                 </button>
 
                 <button
-                  onClick={() => setDonateMethod("upi")}
-                  aria-label="Donate with Google Pay"
-                  className="rounded-xl py-3 flex justify-center items-center gap-2 transition bg-white/80 border border-white/70 shadow-sm hover:bg-white hover:-translate-y-0.5"
+                  onClick={() => setDonateMethod("card")}
+                  aria-label="Donate with Debit or Credit Card"
+                  className="rounded-xl py-2.5 px-3 flex justify-center items-center gap-2 transition bg-white/85 border border-white/70 shadow-sm hover:bg-white hover:-translate-y-0.5 text-ink text-xs font-semibold"
                 >
-                  <FaGooglePay className="text-4xl text-black" />
+                  <CreditCard className="w-4 h-4 text-accent-600" />
+                  <span>Cards / Netbank</span>
                 </button>
               </div>
+
+              <a
+                href="#mission-impact"
+                className="mt-4 inline-flex items-center justify-center w-full gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-900 transition-colors"
+              >
+                View past scooter handovers &amp; unit breakdown
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
 
               <span className="absolute -right-8 -top-8 bg-gradient-to-br from-accent-400 to-accent-600 rounded-full p-4 shadow-xl border-4 border-white/80 flex items-center justify-center animate-float">
                 <Image
@@ -257,6 +268,7 @@ export default function Hero() {
       <DonateDialog
         open={donateMethod !== null}
         onClose={() => setDonateMethod(null)}
+        campaignName={heroData?.heading || "Mission NMMS"}
         method={donateMethod || undefined}
       />
 

@@ -8,6 +8,7 @@ export const runtime = "nodejs"; // Ensures this runs on the server
 // 🟢 GET — fetch all team members
 interface TeamMember {
   name?: string;
+  designation?: string;
   bio?: string;
   image?: string;
 }
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
       const formData = await req.formData();
 
       newMember.name = formData.get("name") as string;
+      newMember.designation = (formData.get("designation") as string) || "";
       newMember.bio = formData.get("bio") as string;
 
       const imageFile = formData.get("image") as File | null;
@@ -86,6 +88,7 @@ export async function PUT(req: Request) {
       id = (formData.get("id") as string) || "";
 
       updates.name = (formData.get("name") as string) ?? "";
+      updates.designation = (formData.get("designation") as string) ?? "";
       updates.bio = (formData.get("bio") as string) ?? "";
 
       // Only replace the image when a new file was actually chosen.

@@ -53,11 +53,11 @@ export const DEFAULT_FOUNDER_CONTENT: FounderContent = {
   eyebrow: "Founder & Chairman",
   name: "Mohammed Azhar A",
   subtitle: "Azhar Pachalloor",
-  quote: "Passion matched with transparent, sustainable impact.",
+  quote: "Dignity, mobility, and hope — built alongside our community.",
   paragraphs: [
-    "A charity founder, when both roles are held by the same person, carries a unique blend of vision and responsibility. As founder, this individual conceives the charity's mission, identifies the social or environmental need, and establishes the organization's structure, funding model, and initial programs.",
-    "They are often the driving force behind its early growth—recruiting the first volunteers or staff, securing start-up donations, and setting the core values and long-term goals. As chairman of the board, the same person also leads governance: guiding strategic decisions, presiding over board meetings, and ensuring financial accountability.",
-    "Balancing these roles requires both entrepreneurial energy and steady leadership, because the founder's passion must be matched with the chairman's duty to remain transparent, collaborative, and focused on sustainable impact.",
+    "Born and raised in Pachalloor, Thiruvananthapuram, Mohammed Azhar A founded Voice of the Voiceless over seven years ago after witnessing how families navigating disability, medical crises, and financial hardship are often left without timely grassroots support.",
+    "What began as a neighborhood-led relief effort in southern Kerala has grown under his hands-on leadership into a registered charitable trust delivering NeoMotion mobility scooters, assistive devices, emergency medical aid, and family welfare across Thiruvananthapuram and beyond.",
+    "As Founder and Chairman, Azhar remains directly involved in field verifications, beneficiary handovers, and community mobilization—ensuring every rupee donated translates into measurable, transparent impact on the ground.",
   ],
 };
 

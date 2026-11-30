@@ -164,11 +164,16 @@ export default function Campaigns() {
     const fetchCampaigns = async () => {
       try {
         const res = await fetch("/api/campaigns", { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to fetch campaigns");
+        if (!res.ok) {
+          console.warn(`Campaigns fetch returned ${res.status}`);
+          setCampaigns([]);
+          return;
+        }
         const data = await res.json();
         setCampaigns(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error("❌ Error fetching campaigns:", err);
+        console.warn("Unable to load campaigns:", err);
+        setCampaigns([]);
       } finally {
         setLoading(false);
       }
@@ -188,9 +193,11 @@ export default function Campaigns() {
     <div className="mb-14 max-w-2xl">
       <span className="eyebrow">Our Campaign</span>
       <h2 className="section-title text-3xl md:text-[2.6rem] mt-4">
-        Giving Help To Those Who{" "}
-        <span className="text-gradient-accent">Need It</span>
+        Active Grassroots <span className="text-gradient-accent">Initiatives</span>
       </h2>
+      <p className="text-slate-600 mt-3 text-base">
+        Direct, verified support for mobility aid, medical relief, and family welfare in Kerala.
+      </p>
     </div>
   );
 

@@ -4,10 +4,10 @@ import Reveal from "./Reveal";
 import "./about-animations.css"; // Import your custom CSS
 
 const HIGHLIGHTS = [
-  "Support people in extreme need",
-  "Largest global crowdfunding community",
-  "Make the world a better place",
-  "Share your love for community",
+  "Mobility aid distribution for differently-abled individuals",
+  "Emergency & medical relief in Thiruvananthapuram",
+  "100% transparent fund utilization & reporting",
+  "80G tax exemption benefits for eligible donors",
 ];
 
 export default function About() {
@@ -79,8 +79,10 @@ export default function About() {
           </h2>
           <div className="divider-accent mb-6" />
           <p className="text-slate-600 mb-8 leading-relaxed text-lg">
-            Join us and make your life more valuable and useful. Be a part of us
-            and contribute to the nation, the environment, and yourself.
+            Based in Thiruvananthapuram, Kerala, Voice of the Voiceless is a
+            registered charitable trust empowering differently-abled individuals
+            and vulnerable families through mobility aids, emergency relief, and
+            accountable grassroots welfare.
           </p>
 
           <ul className="grid sm:grid-cols-2 gap-4">
@@ -95,10 +97,13 @@ export default function About() {
             ))}
           </ul>
 
-          {/* Button */}
-          <div className="mt-9">
+          {/* Actions */}
+          <div className="mt-9 flex flex-wrap gap-3">
             <a href="#founder" className="btn btn-brand">
-              About Us
+              Meet Our Founder
+            </a>
+            <a href="#compliance" className="btn btn-outline">
+              Legal &amp; CSR Compliance
             </a>
           </div>
         </Reveal>

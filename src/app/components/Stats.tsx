@@ -25,11 +25,11 @@ export default function Stats() {
           <span className="blob blob-brand w-64 h-64 -top-24 -right-16 opacity-30" />
           <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="md:max-w-2xl">
-              <span className="eyebrow">Act Now for a Better World</span>
+              <span className="eyebrow">Act Now for Lasting Impact</span>
               <h2 className="section-title text-2xl md:text-[2rem] mt-3">
-                Solutions to Help People in Need
+                Grassroots Solutions for Dignity,
                 <br className="hidden md:block" />
-                and <span className="text-gradient-accent">Save the Planet</span>
+                Mobility &amp; <span className="text-gradient-accent">Community Welfare</span>
               </h2>
             </div>
 

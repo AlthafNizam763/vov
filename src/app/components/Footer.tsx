@@ -10,8 +10,10 @@ const SOCIALS = [
 
 const QUICK_LINKS = [
   { href: "/#about", label: "Who We Are" },
+  { href: "/#mission-impact", label: "Mission NMMS Impact" },
   { href: "/#campaigns", label: "Our Campaign" },
   { href: "/#news", label: "Latest News" },
+  { href: "/#compliance", label: "Compliance & 80G" },
   { href: "/#contact", label: "Contact Us" },
 ]
 
@@ -41,8 +43,9 @@ export default function Footer() {
             </span>
           </Link>
           <p className="text-sm text-slate-400 mb-5 leading-relaxed">
-            Whatever it is that you care about, there will be a charity working
-            on it. Charities help in lots of different ways.
+            A Thiruvananthapuram-based charitable trust empowering differently-abled
+            individuals and vulnerable families across Kerala through mobility aids,
+            emergency relief, and transparent welfare.
           </p>
           {/* Social Icons */}
           <div className="flex gap-3">
@@ -103,21 +106,35 @@ export default function Footer() {
               <span className="grid place-items-center w-9 h-9 rounded-lg glass-dark text-accent-300 shrink-0">
                 <FaPhoneAlt className="text-xs" />
               </span>
-              <span className="text-slate-300">+91 8075873624</span>
+              <a href="tel:+918075873624" className="text-slate-300 hover:text-accent-300 transition-colors">
+                +91 8075873624
+              </a>
             </li>
-            <li className="flex items-center gap-3">
+            <li className="flex items-start gap-3">
               <span className="grid place-items-center w-9 h-9 rounded-lg glass-dark text-accent-300 shrink-0">
                 <FaEnvelope className="text-xs" />
               </span>
-              <span className="text-slate-300 break-all">Info.voiceofthevoiceless1@gmail.com</span>
+              <div className="flex flex-col gap-1">
+                <a
+                  href="mailto:info@voiceofthevoiceless.co.in"
+                  className="text-slate-300 hover:text-accent-300 transition-colors break-all"
+                >
+                  info@voiceofthevoiceless.co.in
+                </a>
+                <a
+                  href="mailto:csr@voiceofthevoiceless.co.in"
+                  className="text-slate-400 hover:text-accent-300 transition-colors break-all text-xs"
+                >
+                  CSR Desk: csr@voiceofthevoiceless.co.in
+                </a>
+              </div>
             </li>
             <li className="flex items-start gap-3">
               <span className="grid place-items-center w-9 h-9 rounded-lg glass-dark text-accent-300 shrink-0">
                 <FaMapMarkerAlt className="text-xs" />
               </span>
               <span className="text-slate-300 leading-relaxed">
-                TC 53/1542, Vattavila, Vellayani, Nemom (PO),
-                Thiruvananthapuram, Kerala – 695020
+                First Floor,Thadathil Plaza, Vandithadam junction, Pachalloor, Trivandrum, Kerala – 695020
               </span>
             </li>
           </ul>

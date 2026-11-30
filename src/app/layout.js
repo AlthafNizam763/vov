@@ -133,7 +133,7 @@ export default function RootLayout({ children }) {
                   image: `${SITE_URL}/og-image.png`,
                   description:
                     "Voice of the Voiceless is a humanitarian initiative to support people in need through awareness, aid, and action.",
-                  email: "info.voiceofthevoiceless1@gmail.com",
+                  email: "info@voiceofthevoiceless.co.in",
                   telephone: "+91-80758-73624",
                   address: {
                     "@type": "PostalAddress",
@@ -148,7 +148,7 @@ export default function RootLayout({ children }) {
                   contactPoint: {
                     "@type": "ContactPoint",
                     telephone: "+91-80758-73624",
-                    email: "info.voiceofthevoiceless1@gmail.com",
+                    email: "info@voiceofthevoiceless.co.in",
                     contactType: "customer support",
                     areaServed: "IN",
                     availableLanguage: ["English", "Malayalam"],

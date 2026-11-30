@@ -7,6 +7,7 @@ import { useDashboardUser } from "../UserContext";
 import { canEditContent } from "../../../lib/roles";
 import MediaManager from "../MediaManager";
 import FounderManager from "../FounderManager";
+import ComplianceManager from "../ComplianceManager";
 import { useConfirm } from "../ConfirmDialog";
 
 const NAV_ITEMS = [
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { key: "program", label: "Latest Program" },
   { key: "team", label: "Our Team" },
   { key: "founder", label: "Founder & Chairman" },
+  { key: "compliance", label: "Compliance & CSR" },
   { key: "media", label: "Activities Media" },
 ];
 
@@ -38,6 +40,7 @@ interface Program {
 interface TeamMember {
   _id: string;
   name: string;
+  designation?: string;
   bio: string;
   image?: string;
 }
@@ -53,6 +56,8 @@ export default function SiteUpdate() {
   const [heroHeadline, setHeroHeadline] = useState("");
   const [heroPassage, setHeroPassage] = useState("");
   const [heroAmount, setHeroAmount] = useState("");
+  const [heroAmountRaised, setHeroAmountRaised] = useState("");
+  const [heroUnitCost, setHeroUnitCost] = useState("");
 
   // CAMPAIGNS
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -76,6 +81,7 @@ export default function SiteUpdate() {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [newTeamMember, setNewTeamMember] = useState({
     name: "",
+    designation: "",
     bio: "",
     image: null as File | null,
   });
@@ -100,6 +106,7 @@ export default function SiteUpdate() {
   const [editingTeamMember, setEditingTeamMember] = useState<TeamMember | null>(null);
   const [teamDraft, setTeamDraft] = useState({
     name: "",
+    designation: "",
     bio: "",
     image: null as File | null,
   });
@@ -115,6 +122,8 @@ export default function SiteUpdate() {
         setHeroHeadline(data.headline || "");
         setHeroPassage(data.passage || "");
         setHeroAmount(data.amount || "");
+        setHeroAmountRaised(data.amountRaised || "");
+        setHeroUnitCost(data.unitCost || "");
       })
       .catch(() => {});
   }, []);
@@ -154,6 +163,8 @@ export default function SiteUpdate() {
         headline: heroHeadline,
         passage: heroPassage,
         amount: heroAmount,
+        amountRaised: heroAmountRaised,
+        unitCost: heroUnitCost,
       }),
     });
     alert("✅ Hero section updated!");
@@ -316,6 +327,7 @@ export default function SiteUpdate() {
 
     const formData = new FormData();
     formData.append("name", newTeamMember.name);
+    formData.append("designation", newTeamMember.designation);
     formData.append("bio", newTeamMember.bio);
     if (newTeamMember.image) formData.append("image", newTeamMember.image);
 
@@ -326,7 +338,7 @@ export default function SiteUpdate() {
 
     const added = await res.json();
     setTeam((prev) => [...prev, added]);
-    setNewTeamMember({ name: "", bio: "", image: null });
+    setNewTeamMember({ name: "", designation: "", bio: "", image: null });
   };
 
   // --- Team Edit ---
@@ -334,6 +346,7 @@ export default function SiteUpdate() {
     setEditingTeamMember(member);
     setTeamDraft({
       name: member.name || "",
+      designation: member.designation || "",
       bio: member.bio || "",
       image: null,
     });
@@ -347,6 +360,7 @@ export default function SiteUpdate() {
     const formData = new FormData();
     formData.append("id", editingTeamMember._id);
     formData.append("name", teamDraft.name);
+    formData.append("designation", teamDraft.designation);
     formData.append("bio", teamDraft.bio);
     if (teamDraft.image) formData.append("image", teamDraft.image);
 
@@ -435,8 +449,18 @@ export default function SiteUpdate() {
               <textarea placeholder="Passage" value={heroPassage} onChange={(e) => setHeroPassage(e.target.value)} className="dash-input" rows={3} />
             </div>
             <div>
-              <label className="dash-label">Amount</label>
-              <input type="text" placeholder="Amount" value={heroAmount} onChange={(e) => setHeroAmount(e.target.value)} className="dash-input" />
+              <label className="dash-label">Target Amount (₹)</label>
+              <input type="text" placeholder="200000" value={heroAmount} onChange={(e) => setHeroAmount(e.target.value)} className="dash-input" />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="dash-label">Amount Raised (₹)</label>
+                <input type="text" placeholder="120000" value={heroAmountRaised} onChange={(e) => setHeroAmountRaised(e.target.value)} className="dash-input" />
+              </div>
+              <div>
+                <label className="dash-label">One NeoMotion Scooter Cost (₹)</label>
+                <input type="text" placeholder="e.g. 100000" value={heroUnitCost} onChange={(e) => setHeroUnitCost(e.target.value)} className="dash-input" />
+              </div>
             </div>
             </fieldset>
             {canEdit && (
@@ -516,6 +540,7 @@ export default function SiteUpdate() {
             {canEdit && (
             <form onSubmit={handleAddTeamMember} className="space-y-3 mb-8 max-w-2xl">
               <input type="text" placeholder="Name" value={newTeamMember.name} onChange={(e) => setNewTeamMember({ ...newTeamMember, name: e.target.value })} className="dash-input" />
+              <input type="text" placeholder="Designation (e.g. Managing Trustee, Program Coordinator)" value={newTeamMember.designation} onChange={(e) => setNewTeamMember({ ...newTeamMember, designation: e.target.value })} className="dash-input" />
               <textarea placeholder="Bio" value={newTeamMember.bio} onChange={(e) => setNewTeamMember({ ...newTeamMember, bio: e.target.value })} className="dash-input" rows={2} />
               <input type="file" accept="image/*" onChange={(e) => setNewTeamMember({ ...newTeamMember, image: e.target.files ? e.target.files[0] : null })} className={fileInputClass} />
               <button className="btn btn-primary w-full">
@@ -526,10 +551,10 @@ export default function SiteUpdate() {
 
             <DataTable
               canModify={canEdit}
-              headers={["Name", "Bio", "Image", ""]}
+              headers={["Name", "Designation", "Image", ""]}
               rows={team.map((t) => ({
                 id: t._id,
-                cells: [t.name, t.bio],
+                cells: [t.name, t.designation || t.bio],
                 image: t.image,
                 imageAlt: t.name,
                 onEdit: () => openTeamEditor(t),
@@ -541,6 +566,9 @@ export default function SiteUpdate() {
 
         {/* FOUNDER & CHAIRMAN SECTION */}
         {activeSection === "founder" && <FounderManager canEdit={canEdit} />}
+
+        {/* COMPLIANCE & CSR SECTION */}
+        {activeSection === "compliance" && <ComplianceManager canEdit={canEdit} />}
 
         {/* ACTIVITIES MEDIA SECTION */}
         {activeSection === "media" && <MediaManager canEdit={canEdit} />}
@@ -612,6 +640,10 @@ export default function SiteUpdate() {
         <div>
           <label className="dash-label">Name</label>
           <input type="text" value={teamDraft.name} onChange={(e) => setTeamDraft({ ...teamDraft, name: e.target.value })} className="dash-input" />
+        </div>
+        <div>
+          <label className="dash-label">Designation</label>
+          <input type="text" placeholder="e.g. Managing Trustee" value={teamDraft.designation} onChange={(e) => setTeamDraft({ ...teamDraft, designation: e.target.value })} className="dash-input" />
         </div>
         <div>
           <label className="dash-label">Bio</label>

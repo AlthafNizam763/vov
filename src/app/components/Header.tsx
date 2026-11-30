@@ -12,10 +12,11 @@ import { LogIn } from "lucide-react";
 import DonateDialog from "./DonateDialog";
 
 const NAV_LINKS = [
-  { href: "#about", label: "Who we are" },
-  { href: "#campaigns", label: "Our Campaign" },
-  { href: "#news", label: "News" },
-  { href: "#contact", label: "Contact Us" },
+  { href: "/#about", label: "Who we are" },
+  { href: "/#campaigns", label: "Our Campaign" },
+  { href: "/#news", label: "Latest News" },
+  { href: "/#compliance", label: "Compliance" },
+  { href: "/#contact", label: "Contact Us" },
 ];
 
 /* ------------------ ✅ Main Component ------------------ */
@@ -74,12 +75,12 @@ export default function Header() {
               <span className="hidden sm:inline text-white/30">|</span>
 
               <a
-                href="mailto:info.voiceofthevoiceless1@gmail.com"
+                href="mailto:info@voiceofthevoiceless.co.in"
                 className="flex items-center gap-1.5 hover:text-white transition-colors break-all"
               >
                 <MdEmail className="text-sm text-accent-300" />
                 <span className="text-[13px] sm:text-[14px]">
-                  info.voiceofthevoiceless1@gmail.com
+                  info@voiceofthevoiceless.co.in
                 </span>
               </a>
             </div>

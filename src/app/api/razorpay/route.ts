@@ -6,17 +6,16 @@ export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
-    // The client sends the donor's chosen amount in rupees. Never trust it —
-    // re-validate here, since this is what actually gets charged.
-    let rawAmount: unknown;
-    try {
-      const body = await req.json();
-      rawAmount = (body as { amount?: unknown } | null)?.amount;
-    } catch {
-      rawAmount = undefined;
-    }
+    const body = (await req.json().catch(() => null)) as {
+      amount?: unknown;
+      donorName?: unknown;
+      donorEmail?: unknown;
+      donorPhone?: unknown;
+      donorPan?: unknown;
+      campaignName?: unknown;
+    } | null;
 
-    const amount = parseDonationAmount(rawAmount);
+    const amount = parseDonationAmount(body?.amount);
     if (amount === null) {
       return NextResponse.json(
         {
@@ -28,6 +27,9 @@ export async function POST(req: Request) {
       );
     }
 
+    const clean = (v: unknown, max = 120) =>
+      typeof v === "string" ? v.trim().slice(0, max) : "";
+
     const razorpay = new Razorpay({
       key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
       key_secret: process.env.RAZORPAY_KEY_SECRET!,
@@ -37,6 +39,13 @@ export async function POST(req: Request) {
       amount: Math.round(amount * 100), // Razorpay expects paise
       currency: "INR",
       receipt: `vov_${Date.now()}`,
+      notes: {
+        campaign: clean(body?.campaignName) || "General Donation",
+        donor_name: clean(body?.donorName),
+        donor_email: clean(body?.donorEmail),
+        donor_phone: clean(body?.donorPhone, 20),
+        donor_pan: clean(body?.donorPan, 20).toUpperCase(),
+      },
     };
 
     const order = await razorpay.orders.create(options);

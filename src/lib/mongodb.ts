@@ -49,22 +49,53 @@ if (!uri) {
 }
 
 const client = new MongoClient(uri, options);
-let clientPromise: Promise<MongoClient>;
 
 declare global {
   // Allow global `var` declarations
   // eslint-disable-next-line no-var
-  var _mongoClientPromise: Promise<MongoClient>;
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-if (process.env.NODE_ENV === "development") {
-  // In dev mode, reuse the same connection across HMR reloads
-  if (!global._mongoClientPromise) {
-    global._mongoClientPromise = client.connect();
+let prodClientPromise: Promise<MongoClient> | undefined;
+
+function getClientPromise(): Promise<MongoClient> {
+  if (process.env.NODE_ENV === "development") {
+    if (!global._mongoClientPromise) {
+      global._mongoClientPromise = client.connect().catch((err) => {
+        global._mongoClientPromise = undefined;
+        throw err;
+      });
+    }
+    return global._mongoClientPromise;
   }
-  clientPromise = global._mongoClientPromise;
-} else {
-  clientPromise = client.connect();
+
+  if (!prodClientPromise) {
+    prodClientPromise = client.connect().catch((err) => {
+      prodClientPromise = undefined;
+      throw err;
+    });
+  }
+  return prodClientPromise;
 }
+
+// Thenable wrapper so `await clientPromise` retries after transient startup/DNS failures
+// instead of permanently caching a rejected Promise.
+const clientPromise = {
+  then<TResult1 = MongoClient, TResult2 = never>(
+    onfulfilled?: ((value: MongoClient) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
+    return getClientPromise().then(onfulfilled, onrejected);
+  },
+  catch<TResult = never>(
+    onrejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null
+  ): Promise<MongoClient | TResult> {
+    return getClientPromise().catch(onrejected);
+  },
+  finally(onfinally?: (() => void) | null): Promise<MongoClient> {
+    return getClientPromise().finally(onfinally);
+  },
+  [Symbol.toStringTag]: "Promise",
+} as Promise<MongoClient>;
 
 export default clientPromise;

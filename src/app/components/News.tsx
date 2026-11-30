@@ -27,22 +27,24 @@ export default function News() {
     const fetchNews = async () => {
       try {
         const res = await fetch("/api/programs", { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to fetch news");
+        if (!res.ok) {
+          console.warn(`Programs fetch returned ${res.status}`);
+          setError("Unable to load latest programs right now.");
+          return;
+        }
         const data = await res.json();
 
         // Keep only valid items that have passage + image
-        const validData = data.filter(
-          (item: NewsItem) => item.passage || item.image || item.date
-        );
+        const validData = Array.isArray(data)
+          ? data.filter(
+              (item: NewsItem) => item.passage || item.image || item.date
+            )
+          : [];
 
         setNews(validData);
       } catch (err: unknown) {
-        console.error("❌ Error fetching news:", err);
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError("An unknown error occurred while fetching news.");
-        }
+        console.warn("Unable to load programs:", err);
+        setError("Unable to load latest programs right now.");
       } finally {
         setLoading(false);
       }
@@ -57,8 +59,11 @@ export default function News() {
         <div className="mb-14 max-w-2xl">
           <span className="eyebrow">Latest News</span>
           <h2 className="section-title text-3xl md:text-[2.6rem] mt-4">
-            Our Latest <span className="text-gradient">Programs</span>
+            Field Updates &amp; <span className="text-gradient">Programs</span>
           </h2>
+          <p className="text-slate-600 mt-3 text-base">
+            Recent distributions, community outreach drives, and relief initiatives across Kerala.
+          </p>
         </div>
         {children}
       </div>
