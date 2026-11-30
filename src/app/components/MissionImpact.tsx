@@ -193,13 +193,13 @@ export default function MissionImpact() {
                 ))}
               </ul>
 
-              <div className="rounded-2xl bg-white p-4 border border-black/5 flex items-start gap-3">
+              {/* <div className="rounded-2xl bg-white p-4 border border-black/5 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Supports UPI, Credit/Debit Cards, and Netbanking via Razorpay with
                   instant downloadable 80G tax-exemption receipt generation.
                 </p>
-              </div>
+              </div> */}
 
               <button
                 type="button"
